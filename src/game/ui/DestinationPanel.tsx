@@ -2,7 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowRight, ArrowUpRight, Award, BookOpen, Code2, ExternalLink, GraduationCap, Lock, Mail, MapPin, Trophy, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { achievementGroups, experiences, github, linkedin, projects, rootsChapters, rootsMessage } from "@/lib/portfolio";
-import resume from "@/assets/carlos-lage-resume.pdf.asset.json";
+import resume from "@/assets/carlos-lage-resume.pdf?url";
 import { destinationById, type DestinationId } from "../data/destinations";
 import { useCareerStore } from "../store";
 
@@ -48,7 +48,7 @@ function PitchContent() {
 }
 
 function ContactContent() {
-  return <><p className="panel-intro">Have an engineering opportunity, an interesting idea, or just want to connect? I’d love to hear from you.</p><a className="contact-primary" href="mailto:clage388@gmail.com"><Mail size={19} />clage388@gmail.com<ArrowUpRight size={18} /></a><div className="contact-links"><a href={resume.url} target="_blank" rel="noreferrer">View résumé <ExternalLink size={16} /></a><a href={github} target="_blank" rel="noreferrer">GitHub <ExternalLink size={16} /></a><a href={linkedin} target="_blank" rel="noreferrer">LinkedIn <ExternalLink size={16} /></a></div></>;
+  return <><p className="panel-intro">Have an engineering opportunity, an interesting idea, or just want to connect? I’d love to hear from you.</p><a className="contact-primary" href="mailto:clage388@gmail.com"><Mail size={19} />clage388@gmail.com<ArrowUpRight size={18} /></a><div className="contact-links"><a href={resume} target="_blank" rel="noreferrer">View résumé <ExternalLink size={16} /></a><a href={github} target="_blank" rel="noreferrer">GitHub <ExternalLink size={16} /></a><a href={linkedin} target="_blank" rel="noreferrer">LinkedIn <ExternalLink size={16} /></a></div></>;
 }
 
 export function DestinationPanel({ id }: { id: DestinationId | null }) {

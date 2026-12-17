@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowDown, ArrowRight, ArrowUpRight, Github, Linkedin, Menu, X, Leaf, Waves, Footprints, CircleDot, Code2 } from "lucide-react";
 import { experiences, github, linkedin, projects } from "../lib/portfolio";
-import portrait from "../assets/carlos-portrait.jpg.asset.json";
-import snorkeling from "../assets/snorkeling.png.asset.json";
-import resume from "../assets/carlos-lage-resume.pdf.asset.json";
-import mission from "../assets/missionpulse-preview.png.asset.json";
-import vantage from "../assets/vantage-full-preview.jpg.asset.json";
+import portrait from "../assets/carlos-portrait.jpg?url";
+import snorkeling from "../assets/snorkeling.webp?url";
+import resume from "../assets/carlos-lage-resume.pdf?url";
+import mission from "../assets/missionpulse-preview.png?url";
+import vantage from "../assets/vantage-full-preview.jpg?url";
 
 const description = "Carlos Lage — computer science student at the University of Florida, building thoughtful software at the intersection of AI, data, and people.";
 export const Route = createFileRoute("/")({
@@ -46,12 +46,12 @@ function Index() {
             <h1>Curious by nature.<br />A builder <em>at heart.</em></h1>
             <p className="hero-intro">Hey, I’m Carlos. I turn curiosity into thoughtful software — and believe the best things are built with good people.</p>
             <p className="hero-location">Computer Science @ University of Florida <span>↗</span></p>
-            <div className="hero-actions"><a className="button-primary" href="#work">Explore my work <ArrowDown size={17} /></a><a className="text-link" href={resume.url} target="_blank" rel="noreferrer">View résumé <ArrowUpRight size={17} /></a></div>
+            <div className="hero-actions"><a className="button-primary" href="#work">Explore my work <ArrowDown size={17} /></a><a className="text-link" href={resume} target="_blank" rel="noreferrer">View résumé <ArrowUpRight size={17} /></a></div>
             <div className="hero-socials"><a href={github} target="_blank" rel="noreferrer"><Github size={16} /> GitHub <ArrowUpRight size={12} /></a><a href={linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn <ArrowUpRight size={12} /></a></div>
           </div>
           <div className="hero-photo-wrap">
             <div className="photo-outline" />
-            <img className="hero-photo" src={portrait.url} width={1280} height={1920} fetchPriority="high" alt="Carlos Lage outdoors on the University of Florida campus" />
+            <img className="hero-photo" src={portrait} width={1280} height={1920} fetchPriority="high" alt="Carlos Lage outdoors on the University of Florida campus" />
             <div className="photo-note"><span className="note-star">✳</span> Always a work in progress.</div>
             <div className="photo-caption"><span>GAINESVILLE, FL</span><span>01 / A LITTLE ABOUT ME</span></div>
           </div>
@@ -65,8 +65,8 @@ function Index() {
                 <article className="project-card">
                   <Dialog.Trigger asChild><button className={`project-visual visual-${project.id}`} aria-label={`Read ${project.title} project`}>
                     {project.id === "skinapse" && <div className="skinapse-art"><div className="skinapse-art-top"><span>skinapse<span className="brand-dot">.</span></span><span className="tiny-label">IMAGE → INSIGHT</span></div><div className="skin-analysis"><div className="heatmap-grid" aria-hidden="true">{Array.from({length: 96}, (_, n) => <i key={n} className={`heat-cell heat-${Math.round((Math.sin(n * 0.6) + Math.cos(n / 12)) * 1.2 + 2)}`} />)}</div><div className="analysis-copy"><span className="tiny-label">COMPUTER VISION</span><strong>A clearer picture<br />of skin health.</strong><span className="analysis-rule" /><span className="tiny-label">MEASURE. VISUALIZE. EVALUATE.</span></div></div><span className="art-caption">FEATURE EXTRACTION · CONCEPTUAL VISUALIZATION</span></div>}
-                    {project.id === "missionpulse" && <img src={mission.url} width={420} height={240} loading="lazy" alt="MissionPulse flight telemetry dashboard with altitude and velocity charts" />}
-                    {project.id === "vantage" && <img src={vantage.url} width={974} height={667} loading="lazy" alt="Vantage Champions League prediction interface preview" />}
+                    {project.id === "missionpulse" && <img src={mission} width={420} height={240} loading="lazy" alt="MissionPulse flight telemetry dashboard with altitude and velocity charts" />}
+                    {project.id === "vantage" && <img src={vantage} width={974} height={667} loading="lazy" alt="Vantage Champions League prediction interface preview" />}
                     {project.id === "plants" && <div className="plant-art"><Leaf size={68} strokeWidth={1} /><span className="tiny-label">AI FOR A GREENER WORLD</span><strong>Small signals.<br /><em>Growing possibilities.</em></strong><div className="plant-stat"><span>7 plant conditions</span><span>~91% validation accuracy</span></div></div>}
                     <span className="visual-arrow"><ArrowUpRight size={20} /></span>
                   </button></Dialog.Trigger>
@@ -82,10 +82,10 @@ function Index() {
           <a className="all-work-link" href={github} target="_blank" rel="noreferrer">There’s more where that came from. <span>Explore my GitHub <ArrowUpRight size={16} /></span></a>
         </section>
         <section id="about" className="about-section"><div className="page-width about-grid">
-          <div className="about-photo-wrap"><img src={snorkeling.url} width={887} height={1920} loading="lazy" alt="Snorkelers exploring clear blue ocean water" /><span className="about-photo-caption">A DIFFERENT KIND OF DEEP DIVE.</span></div>
+          <div className="about-photo-wrap"><img src={snorkeling} width={887} height={1920} loading="lazy" alt="Snorkelers exploring clear blue ocean water" /><span className="about-photo-caption">A DIFFERENT KIND OF DEEP DIVE.</span></div>
           <div className="about-copy"><div className="eyebrow section-number">02 / BEYOND THE CODE</div><h2>More than<br /><em>what I build.</em></h2><p>I’m a computer science student at the University of Florida, drawn to the space where software, data, and real-world problems meet.</p><p>But a screen is only part of the story. You’ll also find me snorkeling, on a soccer field, or out for a run — anything that keeps me moving and exploring.</p><p>I love building community and being around people who challenge me to grow. Whether it’s a team project or a new adventure, I’m here for the people as much as the process.</p><div className="interest-tags"><span><Waves size={17} /> Snorkeling</span><span><CircleDot size={17} /> Soccer</span><span><Footprints size={17} /> Running</span></div></div>
         </div></section>
-        <section id="experience" className="section page-width experience-section"><div className="section-heading"><div><div className="eyebrow section-number">03 / THE JOURNEY SO FAR</div><h2>Learning by <em>doing.</em></h2></div><a className="text-link" href={resume.url} target="_blank" rel="noreferrer">The full résumé <ArrowUpRight size={17} /></a></div>
+        <section id="experience" className="section page-width experience-section"><div className="section-heading"><div><div className="eyebrow section-number">03 / THE JOURNEY SO FAR</div><h2>Learning by <em>doing.</em></h2></div><a className="text-link" href={resume} target="_blank" rel="noreferrer">The full résumé <ArrowUpRight size={17} /></a></div>
           <div className="experience-list">
             {experiences.map(item => <div className="experience-row" key={item.name}><Code2 size={21} strokeWidth={1.4} /><div><h3>{item.name}</h3><span>{item.role}</span></div><p>{item.text}</p><span className="experience-type">{item.type}</span></div>)}
           </div>

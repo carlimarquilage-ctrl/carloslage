@@ -1,11 +1,11 @@
 import { useEffect, useMemo } from "react";
 import { Html } from "@react-three/drei";
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
-import lockerRoomModel from "@/assets/models/locker-room.glb.asset.json";
-import trainingFacilityModel from "@/assets/models/training-facility.glb.asset.json";
-import trophyRoomModel from "@/assets/models/trophy-room.glb.asset.json";
-import pressRoomModel from "@/assets/models/press-room.glb.asset.json";
-import campusTreesModel from "@/assets/models/campus-trees.glb.asset.json";
+import lockerRoomModel from "@/assets/models/locker-room.glb?url";
+import trainingFacilityModel from "@/assets/models/training-facility.glb?url";
+import trophyRoomModel from "@/assets/models/trophy-room.glb?url";
+import pressRoomModel from "@/assets/models/press-room.glb?url";
+import campusTreesModel from "@/assets/models/campus-trees.glb?url";
 import { destinations, destinationById } from "../data/destinations";
 import { useCareerStore } from "../store";
 import { CampusModel } from "./CampusModel";
@@ -142,13 +142,13 @@ export function Campus() {
       </mesh>
       <Pitch />
       <PlayerTunnel />
-      <CampusModel url={lockerRoomModel.url} position={{ x: -10, y: 0, z: -9 }} targetHeight={4.8} />
-      <CampusModel url={trainingFacilityModel.url} position={{ x: 0, y: 0, z: -15 }} targetHeight={5.6} />
-      <CampusModel url={trophyRoomModel.url} position={{ x: 12, y: 0, z: -10 }} targetHeight={5.1} />
-      <CampusModel url={lockerRoomModel.url} position={{ x: 14, y: 0, z: 15 }} targetHeight={4.2} rotation={-Math.PI / 2} />
-      <CampusModel url={pressRoomModel.url} position={{ x: 16, y: 0, z: 3 }} targetHeight={4.6} rotation={-Math.PI / 2} />
+      <CampusModel url={lockerRoomModel} position={{ x: -10, y: 0, z: -9 }} targetHeight={4.8} />
+      <CampusModel url={trainingFacilityModel} position={{ x: 0, y: 0, z: -15 }} targetHeight={5.6} />
+      <CampusModel url={trophyRoomModel} position={{ x: 12, y: 0, z: -10 }} targetHeight={5.1} />
+      <CampusModel url={lockerRoomModel} position={{ x: 14, y: 0, z: 15 }} targetHeight={4.2} rotation={-Math.PI / 2} />
+      <CampusModel url={pressRoomModel} position={{ x: 16, y: 0, z: 3 }} targetHeight={4.6} rotation={-Math.PI / 2} />
       {treePositions.map(([x, z], index) => (
-        <CampusModel key={`${x}-${z}`} url={campusTreesModel.url} position={{ x, y: 0, z }} targetHeight={3.8 + (index % 3) * 0.45} rotation={index * 0.7} />
+        <CampusModel key={`${x}-${z}`} url={campusTreesModel} position={{ x, y: 0, z }} targetHeight={3.8 + (index % 3) * 0.45} rotation={index * 0.7} />
       ))}
       <DestinationMarkers />
       <group position={[roots.position.x, 0, roots.position.z]} />

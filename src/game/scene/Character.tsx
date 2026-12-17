@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type MutableRefObject, type RefObject } fro
 import { useAnimations, useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import type { Group } from "three";
-import playerModel from "@/assets/models/carlos-soccer-player.glb.asset.json";
+import playerModel from "@/assets/models/carlos-soccer-player.glb?url";
 import { useCareerStore } from "../store";
 import { normalizeModel } from "./CampusModel";
 import { addPlayerAccessories, customizePlayerModel } from "./playerAppearance";
@@ -16,7 +16,7 @@ type CharacterProps = {
 type AnimationMode = "Man_Idle" | "Man_Walk" | "Man_Run";
 
 export function Character({ playerRef, speedRef, runningRef }: CharacterProps) {
-  const { scene, animations } = useGLTF(playerModel.url);
+  const { scene, animations } = useGLTF(playerModel);
   const model = useMemo(() => {
     const normalized = normalizeModel(scene, 1.75);
     customizePlayerModel(normalized);

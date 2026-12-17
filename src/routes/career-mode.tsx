@@ -16,4 +16,14 @@ export const Route = createFileRoute("/career-mode")({
     ],
   }),
   component: CareerMode,
+  errorComponent: () => (
+    <main role="alert" className="page-width section">
+      <h1>Career Mode couldn’t load</h1>
+      <p>The 3D scene is unavailable. You can still explore the full portfolio.</p>
+      <div className="hero-actions">
+        <a className="button-primary" href="/">View portfolio</a>
+        <button className="text-link" onClick={() => window.location.reload()}>Try again</button>
+      </div>
+    </main>
+  ),
 });
