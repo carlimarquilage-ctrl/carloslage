@@ -32,3 +32,6 @@ use the editor.
 ## Portfolio architecture
 - Keep static portfolio project content in `src/lib/portfolio.ts` and use existing TanStack routes; no database is needed for this read-only portfolio.
 - Reference personal media through asset pointer imports to keep binary uploads out of source control.
+- Keep Career Mode at `/career-mode` and the conventional portfolio at `/`; recruiters must never need the 3D world to reach portfolio content.
+- Career Mode simulation rules live in plain TypeScript under `src/game/sim`, one scene stepper advances input → simulation → character → camera, and per-frame motion stays outside React state.
+- Development 3D checks can use `[data-scene-ready="1"]` and `window.__game` (`state`, `goToDestination(id)`, `reset()`, and fixed-step `sim(seconds)`); these hooks are development-only except for the ready attribute.

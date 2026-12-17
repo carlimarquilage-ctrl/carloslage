@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowDown, ArrowRight, ArrowUpRight, Github, Linkedin, Menu, X, Leaf, Waves, Footprints, CircleDot, Code2 } from "lucide-react";
-import { github, linkedin, projects } from "../lib/portfolio";
+import { experiences, github, linkedin, projects } from "../lib/portfolio";
 import portrait from "../assets/carlos-portrait.jpg.asset.json";
 import snorkeling from "../assets/snorkeling.png.asset.json";
 import resume from "../assets/carlos-lage-resume.pdf.asset.json";
@@ -33,10 +33,11 @@ function Index() {
         <a className="wordmark" href="#" aria-label="Carlos Lage home">carlos lage<span>.</span></a>
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a>
+          <Link className="career-mode-nav-link" to="/career-mode">Career Mode</Link>
           <a className="nav-contact" href="#contact">Let’s connect <ArrowUpRight size={15} /></a>
         </nav>
         {ready && <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen}>{menuOpen ? <X /> : <Menu />}</button>}
-        {menuOpen && <nav className="mobile-nav" aria-label="Mobile navigation">{["Work", "About", "Experience", "Contact"].map(label => <a key={label} href={`#${label.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{label}</a>)}</nav>}
+        {menuOpen && <nav className="mobile-nav" aria-label="Mobile navigation">{["Work", "About", "Experience", "Contact"].map(label => <a key={label} href={`#${label.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{label}</a>)}<Link to="/career-mode" onClick={() => setMenuOpen(false)}>Career Mode</Link></nav>}
       </header>
       <main id="main">
         <section className="hero page-width">
@@ -86,7 +87,7 @@ function Index() {
         </div></section>
         <section id="experience" className="section page-width experience-section"><div className="section-heading"><div><div className="eyebrow section-number">03 / THE JOURNEY SO FAR</div><h2>Learning by <em>doing.</em></h2></div><a className="text-link" href={resume.url} target="_blank" rel="noreferrer">The full résumé <ArrowUpRight size={17} /></a></div>
           <div className="experience-list">
-            {[{name:"Skinapse Labs", role:"Software Engineering Intern", text:"Building interpretable computer vision features for personalized dermatology.", type:"ENGINEERING"},{name:"SHPE · University of Florida", role:"Software Development Director", text:"Collaborating on member-facing tools for a community of 300+ members.", type:"LEADERSHIP"},{name:"Florida Community Innovation", role:"Software Engineering Intern · Tanit XR", text:"Developing a climate risk index for Tunisian cultural heritage preservation.", type:"SOCIAL IMPACT"},{name:"Miami Dade College", role:"Data Science Research Intern", text:"Exploring plant disease classification through convolutional neural networks.", type:"RESEARCH"},{name:"Florida Rocket Lab", role:"Firmware New Member", text:"Building embedded C sensor drivers and connecting readings to telemetry.", type:"EMBEDDED SYSTEMS"}].map(item => <div className="experience-row" key={item.name}><Code2 size={21} strokeWidth={1.4} /><div><h3>{item.name}</h3><span>{item.role}</span></div><p>{item.text}</p><span className="experience-type">{item.type}</span></div>)}
+            {experiences.map(item => <div className="experience-row" key={item.name}><Code2 size={21} strokeWidth={1.4} /><div><h3>{item.name}</h3><span>{item.role}</span></div><p>{item.text}</p><span className="experience-type">{item.type}</span></div>)}
           </div>
           <div className="education-note"><span>EDUCATION</span><p>University of Florida <strong>BS, Computer Science · Expected May 2029</strong></p><span className="education-gpa">4.00 GPA</span></div>
         </section>

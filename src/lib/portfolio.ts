@@ -42,3 +42,59 @@ export const projects = [
     url: `${github}/Convolutional-Neural-Network-`,
   },
 ];
+
+export const experiences = [
+  { name: "Skinapse Labs", role: "Software Engineering Intern", text: "Building interpretable computer vision features for personalized dermatology.", type: "ENGINEERING" },
+  { name: "SHPE · University of Florida", role: "Software Developer Director", text: "Collaborating on member-facing tools for a community of 300+ members.", type: "LEADERSHIP" },
+  { name: "Goals for Tomorrow · SHPE", role: "Corporate Director · 2027 Scholarship Tournament", text: "Supporting the community and corporate partnerships behind SHPE's scholarship tournament.", type: "LEADERSHIP" },
+  { name: "Florida Community Innovation", role: "Software Engineering Intern · Tanit XR", text: "Developing a climate risk index for Tunisian cultural heritage preservation.", type: "SOCIAL IMPACT" },
+  { name: "Miami Dade College", role: "Data Science Research Intern", text: "Exploring plant disease classification through convolutional neural networks.", type: "RESEARCH" },
+  { name: "Florida Rocket Lab", role: "Firmware New Member", text: "Building embedded C sensor drivers and connecting readings to telemetry.", type: "EMBEDDED SYSTEMS" },
+];
+
+export const achievementGroups = [
+  {
+    title: "Academic",
+    items: [
+      { name: "The Perfect Semester", detail: "4.00 GPA — straight As across all four courses in my first UF semester." },
+      { name: "Ahead of the Game", detail: "Completed my Associate of Arts degree before beginning at UF." },
+      { name: "Academic Excellence", detail: "Graduated from the School for Advanced Studies with a 5.00 weighted GPA." },
+      { name: "Bright Futures Scholar", detail: "Earned the Florida Academic Scholars award." },
+    ],
+  },
+  {
+    title: "Technical",
+    items: [
+      { name: "AI for Agriculture", detail: "Approximately 91% validation accuracy with a research team, using about 40,000 images across seven classes." },
+      { name: "Mission Control", detail: "Built MissionPulse, a full-stack rocket telemetry simulation and analytics project." },
+      { name: "Football Meets AI", detail: "Developed a Champions League prediction model with historical data, feature engineering, and machine learning." },
+      { name: "Engineering for Impact", detail: "Contributed Skinapse computer-vision feature extraction, including pigmentation and color analysis." },
+      { name: "Code in Place", detail: "Completed Stanford's six-week Python programming program." },
+    ],
+  },
+  {
+    title: "Leadership",
+    items: [
+      { name: "Goals for Tomorrow", detail: "Selected as Corporate Director for SHPE's 2027 scholarship tournament." },
+      { name: "Building for the Community", detail: "Selected as Software Developer Director for SHPE at UF." },
+      { name: "Technology for Social Good", detail: "Contributed to a climate risk index for Tunisian cultural heritage through Florida Community Innovation." },
+    ],
+  },
+  {
+    title: "Personal milestones",
+    items: [
+      { name: "A New Beginning", detail: "Immigrated from Cuba on August 1, 2019." },
+      { name: "Breaking Barriers", detail: "Became a first-generation university student." },
+      { name: "Becoming a Gator", detail: "Earned admission to the University of Florida for Computer Science." },
+      { name: "Beyond the Classroom", detail: "Played varsity soccer while pursuing my academic goals." },
+    ],
+  },
+];
+
+export const rootsChapters = [
+  { number: "01", place: "Cuba", title: "Where it all began", text: "My childhood, Cuban heritage, love for football, and the family values that still ground me." },
+  { number: "02", place: "Miami · August 1, 2019", title: "A new beginning", text: "A new country, a new environment, and new possibilities — from adapting and pursuing my education to completing my Associate of Arts and discovering computer science." },
+  { number: "03", place: "Gainesville", title: "Building my future", text: "As a first-generation university student, I'm studying computer science, exploring AI, conducting research, joining engineering organizations, and growing as a leader." },
+];
+
+export const rootsMessage = "I didn't always know where life would take me. From growing up in Cuba to building software at the University of Florida, curiosity has been one constant throughout my journey. I'm still exploring, still learning, and still building.";
