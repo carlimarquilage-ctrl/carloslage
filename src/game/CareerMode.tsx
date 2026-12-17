@@ -35,12 +35,21 @@ export function CareerMode() {
   const nearbyDestination = useCareerStore((state) => state.nearbyDestination);
   const inStory = useCareerStore(state=>Boolean(state.story));
   const assetsReady = useCareerStore((state) => state.assetsReady);
-  const [supported, setSupported] = useState<boolean | null>(null);
+  const [renderer, setRenderer] = useState<"hardware" | "software" | "unsupported" | null>(null);
   const [slow, setSlow] = useState(false);
 
   useEffect(() => {
     const gl = document.createElement("canvas").getContext("webgl2");
-    setSupported(Boolean(gl));
+    if (!gl) {
+      setRenderer("unsupported");
+    } else {
+      // Pick MSAA before the real canvas creates its immutable WebGL context.
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      const software = info && /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(
+        gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
+      );
+      setRenderer(software ? "software" : "hardware");
+    }
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
     return () => useCareerStore.setState(useCareerStore.getInitialState());
   }, []);
@@ -63,7 +72,10 @@ export function CareerMode() {
       if (event.code === "Escape") {
         if (store.story && !store.menuOpen) store.leaveStory();
         else if (store.selectedDestination) store.closeDestination();
-        else if (store.started) store.menuOpen ? store.closeMenu() : store.openMenu();
+        else if (store.started) {
+          if (store.menuOpen) store.closeMenu();
+          else store.openMenu();
+        }
         return;
       }
       if (!store.started || store.menuOpen || store.selectedDestination) return;
@@ -106,7 +118,7 @@ export function CareerMode() {
     if (started && !menuOpen && !selectedDestination) input.addZoom(event.deltaY);
   };
 
-  if (supported === false) return <Navigate to="/portfolio" replace />;
+  if (renderer === "unsupported") return <Navigate to="/portfolio" replace />;
 
   return (
     <div className="career-shell" ref={shellRef}>
@@ -119,9 +131,9 @@ export function CareerMode() {
         onPointerCancel={() => { drag.current = null; }}
         onWheel={zoomCamera}
       >
-        {supported && (
+        {renderer && (
           <Suspense fallback={null}>
-            <GameScene input={input} readyRef={shellRef} reducedMotion={reducedMotion} />
+            <GameScene software={renderer === "software"} input={input} readyRef={shellRef} reducedMotion={reducedMotion} />
           </Suspense>
         )}
       </div>

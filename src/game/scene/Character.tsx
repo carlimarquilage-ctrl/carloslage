@@ -1,19 +1,19 @@
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useImperativeHandle, type RefObject } from "react";
 import { Shadow, useGLTF } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
-import { AnimationMixer, Vector3, type Group } from "three";
+import { AnimationMixer, Quaternion, type Group } from "three";
 import playerModel from "@/assets/models/lage-17.glb?url";
 import { createGait, stepGait } from "../sim/avatar";
 import { useCareerStore } from "../store";
 import { clonePlayer } from "./playerAppearance";
 
+export type AnimatePlayer = (distance: number, speed: number, turn: number, dt: number) => void;
+
 type CharacterProps = {
   playerRef: RefObject<Group | null>;
-  speedRef: RefObject<number>;
-  runningRef: RefObject<boolean>;
+  animateRef: RefObject<AnimatePlayer | null>;
 };
 
-export function Character({ playerRef, speedRef }: CharacterProps) {
+export function Character({ playerRef, animateRef }: CharacterProps) {
   const { scene, animations } = useGLTF(playerModel, false);
   const model = useMemo(() => clonePlayer(scene), [scene]);
   const controller = useMemo(() => {
@@ -29,9 +29,16 @@ export function Character({ playerRef, speedRef }: CharacterProps) {
       { key: "jog", action: action("Jog") },
       { key: "sprint", action: action("Sprint") },
     ] as const;
-    return { mixer, idle, steps, gait: createGait(), spine: model.getObjectByName("Spine") };
+    const spine = model.getObjectByName("Spine");
+    return {
+      mixer,
+      idle,
+      steps,
+      gait: createGait(),
+      spine,
+      base: spine?.quaternion.clone() ?? new Quaternion(),
+    };
   }, [model, animations]);
-  const previous = useRef({ position: new Vector3(), yaw: 0, ready: false });
   const setAssetsReady = useCareerStore((state) => state.setAssetsReady);
 
   useEffect(() => {
@@ -47,30 +54,29 @@ export function Character({ playerRef, speedRef }: CharacterProps) {
     };
   }, [controller, setAssetsReady]);
 
-  useFrame((_, delta) => {
-    const player = playerRef.current;
-    if (!player) return;
-    const last = previous.current;
-    const distance = last.ready ? player.position.distanceTo(last.position) : 0;
-    const yaw = player.rotation.y;
-    const dt = Math.min(delta, 0.05);
-    const { mixer, idle, steps, gait, spine } = controller;
-    stepGait(gait, distance, speedRef.current, yaw - last.yaw, dt);
-    last.position.copy(player.position);
-    last.yaw = yaw;
-    last.ready = true;
-
-    idle.setEffectiveWeight(gait.idle);
-    for (const step of steps) {
-      step.action.time = gait.phase * step.action.getClip().duration;
-      step.action.setEffectiveWeight(gait[step.key]);
-    }
-    mixer.update(dt);
-    if (spine) {
-      spine.rotateY(gait.turn * 0.14);
-      spine.rotateZ(-gait.turn * 0.09);
-    }
-  });
+  useImperativeHandle(
+    animateRef,
+    () => (distance, speed, turn, dt) => {
+      const { mixer, idle, steps, gait, spine, base } = controller;
+      stepGait(gait, distance, speed, turn, dt);
+      // Tiny residual weights would otherwise keep all 68 animation tracks active.
+      idle.setEffectiveWeight(gait.idle < 0.0001 ? 0 : gait.idle);
+      for (const step of steps) {
+        step.action.time = gait.phase * step.action.getClip().duration;
+        const weight = gait[step.key];
+        step.action.setEffectiveWeight(weight < 0.0001 ? 0 : weight);
+      }
+      // Remove the previous additive lean even if the mixer skips an unchanged pose.
+      if (spine) spine.quaternion.copy(base);
+      mixer.update(dt);
+      if (spine) {
+        base.copy(spine.quaternion);
+        spine.rotateY(gait.turn * 0.14);
+        spine.rotateZ(-gait.turn * 0.09);
+      }
+    },
+    [controller],
+  );
 
   return (
     <group ref={playerRef}>

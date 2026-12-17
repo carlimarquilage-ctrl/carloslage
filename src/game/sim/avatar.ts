@@ -1,4 +1,4 @@
-import { RUN_SPEED, WALK_SPEED } from "./movement";
+import { MAX_FRAME_DELTA, RUN_SPEED, WALK_SPEED } from "./movement";
 
 // Measured in metres per full left/right cycle in lage-17.glb.
 const strides = { walk: 1.5, jog: 2.414, sprint: 3.36 };
@@ -21,7 +21,7 @@ export function stepGait(
   dt: number,
 ) {
   if (dt <= 0) return;
-  if (distance > RUN_SPEED * 0.05 + 0.01) {
+  if (distance > RUN_SPEED * MAX_FRAME_DELTA + 0.01) {
     Object.assign(gait, createGait());
     return;
   }

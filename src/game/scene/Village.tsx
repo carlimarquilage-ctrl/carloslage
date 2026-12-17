@@ -1,8 +1,17 @@
 import { ClubSigns } from "./ClubSigns";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { InstancedMesh, Mesh, Object3D, type Group } from "three";
+import {
+  DoubleSide,
+  Frustum,
+  Matrix4,
+  MeshLambertMaterial,
+  InstancedMesh,
+  Mesh,
+  Object3D,
+  type Group,
+} from "three";
 import village from "@/assets/models/villa-del-sol.glb?url";
 import { elevation, benches, fountains, gardenPalms, lamps, terraces } from "../data/village";
 import { Ground } from "./Ground";
@@ -82,27 +91,72 @@ function landscape(compact: boolean) {
   return { ...buildings, Palm, Canopy, Hibiscus, Hill, Tuft };
 }
 
-function Batch({ source, items, shadow }: { source: Mesh; items: Placement[]; shadow: boolean }) {
+// The village batches span the entire map. Three can reject a whole batch,
+// but cannot reject its individual trees or distant props.
+function Batch({
+  source,
+  items,
+  shadow,
+  simple,
+}: {
+  source: Mesh;
+  items: Placement[];
+  shadow: boolean;
+  simple: MeshLambertMaterial | null;
+}) {
   const ref = useRef<InstancedMesh>(null);
-  useLayoutEffect(() => {
+  const data = useMemo(() => {
     const transform = new Object3D();
-    items.forEach(([x, z, yaw = 0, scale = 1, y = 0], index) => {
+    if (!source.geometry.boundingSphere) source.geometry.computeBoundingSphere();
+    return items.map(([x, z, yaw = 0, scale = 1, y = 0]) => {
       transform.position.set(x, y + elevation(x, z), z);
       transform.rotation.y = yaw;
       transform.scale.setScalar(scale);
       transform.updateMatrix();
-      ref.current!.setMatrixAt(index, transform.matrix);
+      return {
+        matrix: transform.matrix.clone(),
+        sphere: source.geometry.boundingSphere!.clone().applyMatrix4(transform.matrix),
+      };
     });
-    ref.current!.instanceMatrix.needsUpdate = true;
-    ref.current!.computeBoundingSphere();
-  }, [items]);
+  }, [items, source]);
+  const visible = useMemo(() => new Int32Array(items.length).fill(-1), [items]);
+  const clip = useMemo(() => ({ frustum: new Frustum(), matrix: new Matrix4() }), []);
+  useLayoutEffect(() => {
+    const mesh = ref.current!;
+    data.forEach((item, i) => mesh.setMatrixAt(i, item.matrix));
+    mesh.count = data.length;
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+    visible.fill(-1);
+  }, [data, visible, simple]);
+  useFrame(({ camera }) => {
+    // Keep offscreen shadow casters in the light pass.
+    if (data.length < 4 || (shadow && !simple)) return;
+    const mesh = ref.current!;
+    clip.frustum.setFromProjectionMatrix(
+      clip.matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    );
+    let count = 0,
+      dirty = false;
+    for (let i = 0; i < data.length; i++) {
+      const item = data[i]!;
+      if (!clip.frustum.intersectsSphere(item.sphere)) continue;
+      if (visible[count] !== i) {
+        visible[count] = i;
+        mesh.setMatrixAt(count, item.matrix);
+        dirty = true;
+      }
+      count++;
+    }
+    mesh.count = count;
+    if (dirty) mesh.instanceMatrix.needsUpdate = true;
+  });
   return (
     <instancedMesh
       ref={ref}
-      args={[source.geometry, source.material, items.length]}
+      args={[source.geometry, simple ?? source.material, items.length]}
       castShadow={shadow}
       receiveShadow
-      dispose={null}
     />
   );
 }
@@ -162,8 +216,21 @@ function Details({ still }: { still: boolean }) {
   );
 }
 
-export function Village({ compact, still }: { compact: boolean; still: boolean }) {
+export function Village({
+  compact,
+  still,
+  lightweight,
+}: {
+  compact: boolean;
+  still: boolean;
+  lightweight: boolean;
+}) {
   const { nodes } = useGLTF(village, false);
+  const simple = useMemo(
+    () => (lightweight ? new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }) : null),
+    [lightweight],
+  );
+  useEffect(() => () => simple?.dispose(), [simple]);
   const layout = useMemo(() => landscape(compact), [compact]);
   return (
     <>
@@ -173,6 +240,7 @@ export function Village({ compact, still }: { compact: boolean; still: boolean }
           key={name}
           source={nodes[name] as Mesh}
           items={items}
+          simple={simple}
           shadow={!["Hill", "Tuft", "Hibiscus"].includes(name)}
         />
       ))}

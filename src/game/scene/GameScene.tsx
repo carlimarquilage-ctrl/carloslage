@@ -1,4 +1,6 @@
-import { Suspense, useEffect, useRef, type RefObject } from "react";
+import { cameraBlend } from "../sim/camera";
+import { frameBudget, sampleFrame } from "./frameBudget";
+import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import { MathUtils, Vector3, type Group } from "three";
@@ -11,15 +13,18 @@ import {
 } from "../data/destinations";
 import { gameBridge } from "../bridge";
 import type { InputController } from "../input";
-import { createPlayerState, distance2D, stepPlayer } from "../sim/movement";
+import { createPlayerState, distance2D, stepPlayer, MAX_FRAME_DELTA } from "../sim/movement";
 import { useCareerStore } from "../store";
 import { centers, memoryX, memoryZ, storyLocation, storySpawn, storyWalls } from "../sim/roots";
 import { RootsWalk } from "./RootsWalk";
 import { Campus } from "./Campus";
-import { Character } from "./Character";
+import { Character, type AnimatePlayer } from "./Character";
 import { scenePalette } from "./palette";
 
+const stopped = { forward: 0, strafe: 0, running: false };
+
 type GameSceneProps = {
+  software: boolean;
   input: InputController;
   readyRef: RefObject<HTMLDivElement | null>;
   reducedMotion: boolean;
@@ -42,16 +47,21 @@ declare global {
   }
 }
 
-function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { compact: boolean }) {
+function World({
+  input,
+  readyRef,
+  reducedMotion,
+  compact,
+  setResolution,
+}: GameSceneProps & { compact: boolean; setResolution: (dpr: number) => void }) {
   const chapter = useCareerStore((s) => s.story?.chapter);
   const closeUp = useRef(false);
   const lastPage = useRef<number | null>(null);
-  const storyTarget = useRef(new Vector3());
+  const desiredTarget = useRef(new Vector3());
 
   const playerRef = useRef<Group>(null);
   const player = useRef(createPlayerState());
-  const speedRef = useRef(0);
-  const runningRef = useRef(false);
+  const animateRef = useRef<AnimatePlayer>(null);
   const cameraRig = useRef({ yaw: 0, pitch: 0.48, distance: 8.4 });
   const resetSeen = useRef(0);
   const cinematicTime = useRef(0);
@@ -91,23 +101,17 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
     };
   }, []);
 
-  const sample = useRef({ time: 0, frames: 0 });
+  const [lightweight, setLightweight] = useState(compact);
+  const sample = useRef(frameBudget());
   useFrame((state, delta) => {
-    // Ignore initial shader compilation and long pauses in background tabs.
-    if (frames.current > 25 && delta < 1) {
-      const interval = sample.current;
-      interval.frames++;
-      interval.time += delta;
-      if (interval.time >= 3) {
-        const fps = interval.frames / interval.time;
-        const dpr = state.viewport.dpr;
-        const max = compact ? 1 : Math.min(1.5, devicePixelRatio);
-        const next = MathUtils.clamp(dpr + (fps < 35 ? -0.25 : fps > 55 ? 0.25 : 0), 0.75, max);
-        if (dpr !== next) state.setDpr(next);
-        interval.frames = interval.time = 0;
-      }
+    if (frames.current > 4 && !document.hidden) {
+      const dpr = state.viewport.dpr;
+      const ceiling = compact ? 1 : Math.min(1.5, window.devicePixelRatio);
+      const next = sampleFrame(sample.current, delta, dpr, ceiling);
+      if (next !== dpr) setResolution(next);
+      if (!lightweight && sample.current.slow >= 2) setLightweight(true);
     }
-    const dt = Math.min(delta, 0.05);
+    const dt = Math.min(delta, MAX_FRAME_DELTA);
     const store = useCareerStore.getState();
     const rig = cameraRig.current;
 
@@ -145,22 +149,26 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
     }
 
     const canMove = store.started && !store.menuOpen && !store.selectedDestination;
-    const movement = canMove ? input.getMovement() : { forward: 0, strafe: 0, running: false };
+    const movement = canMove ? input.getMovement() : stopped;
     if (canMove)
       stepPlayer(player.current, movement, rig.yaw, dt, store.story ? storyWalls : worldColliders);
-    const speed = Math.hypot(player.current.velocity.x, player.current.velocity.z);
-    speedRef.current = speed;
-    runningRef.current = movement.running;
+    const speed = canMove ? Math.hypot(player.current.velocity.x, player.current.velocity.z) : 0;
 
     if (playerRef.current) {
-      playerRef.current.position.set(player.current.position.x, 0, player.current.position.z);
+      const { x, z } = player.current.position;
+      const previous = playerRef.current.position;
+      const distance = Math.hypot(x - previous.x, z - previous.z);
+      previous.set(x, 0, z);
       const angleDelta = Math.atan2(
         Math.sin(player.current.heading - playerRef.current.rotation.y),
         Math.cos(player.current.heading - playerRef.current.rotation.y),
       );
-      playerRef.current.rotation.y += angleDelta * (1 - Math.exp(-13 * dt));
+      const turn = angleDelta * (1 - Math.exp(-13 * dt));
+      playerRef.current.rotation.y += turn;
+      animateRef.current?.(distance, speed, turn, dt);
     }
-    gameBridge.playerPosition = { ...player.current.position };
+    gameBridge.playerPosition.x = player.current.position.x;
+    gameBridge.playerPosition.z = player.current.position.z;
 
     if (store.story) {
       const { chapter: area, nearby } = storyLocation(player.current.position);
@@ -185,10 +193,12 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
           nearestDistance = distance;
         }
       }
-      store.setNearby(nearest);
+      if (nearest !== store.nearbyDestination) store.setNearby(nearest);
       if (input.consumeInteraction() && nearest && canMove) store.selectDestination(nearest);
     }
 
+    // Dampen position and aim together to avoid a pitch jolt when accelerating.
+    const tracking = cameraBlend(dt, reducedMotion, initialCinematic || !!store.story);
     if (store.story) {
       const { page, chapter: area } = store.story;
       const pos = player.current.position;
@@ -204,19 +214,20 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
       const pitch = focus ? 0.22 : rig.pitch;
       const yaw = focus ? (page === 0 ? 0.23 : -0.23) : rig.yaw;
       const height = focus ? 1.1 : 0.61;
-      storyTarget.current.set(x, height, z);
-      cameraTarget.current.lerp(storyTarget.current, reducedMotion ? 1 : 1 - Math.exp(-4 * dt));
+      desiredTarget.current.set(x, height, z);
+
       desiredCamera.current.set(
         x + Math.sin(yaw) * Math.cos(pitch) * distance,
         height + Math.sin(pitch) * distance,
         z + Math.cos(yaw) * Math.cos(pitch) * distance,
       );
     } else if (initialCinematic) {
-      cameraTarget.current.set(0, 1.4, -2);
+      desiredTarget.current.set(0, 1.4, -2);
       const angle = cinematicTime.current + 0.55;
       desiredCamera.current.set(Math.sin(angle) * 25, 14, Math.cos(angle) * 25 - 2);
     } else {
-      cameraTarget.current.set(player.current.position.x, 1.15, player.current.position.z);
+      desiredTarget.current.set(player.current.position.x, 1.15, player.current.position.z);
+
       const horizontalDistance = Math.cos(rig.pitch) * rig.distance;
       desiredCamera.current.set(
         player.current.position.x + Math.sin(rig.yaw) * horizontalDistance,
@@ -224,13 +235,20 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
         player.current.position.z + Math.cos(rig.yaw) * horizontalDistance,
       );
     }
-    state.camera.position.lerp(desiredCamera.current, reducedMotion ? 1 : 1 - Math.exp(-4.5 * dt));
+    cameraTarget.current.lerp(desiredTarget.current, tracking);
+    state.camera.position.lerp(desiredCamera.current, tracking);
     state.camera.lookAt(cameraTarget.current);
+    state.camera.updateMatrixWorld();
 
     frames.current += 1;
-    if (store.assetsReady && frames.current > 2 && readyRef.current)
+    if (
+      store.assetsReady &&
+      frames.current > 2 &&
+      readyRef.current &&
+      readyRef.current.dataset["sceneReady"] !== "1"
+    )
       readyRef.current.dataset["sceneReady"] = "1";
-  });
+  }, -1);
 
   return (
     <>
@@ -239,7 +257,7 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
         args={[chapter === 1 ? "#9edcec" : chapter === 2 ? "#bad7de" : scenePalette.sky]}
       />
       <fog attach="fog" args={[scenePalette.fog, 24, 76]} />
-      <hemisphereLight args={["#fff1dd", "#ac877f", compact ? 1.72 : 1.32]} />
+      <hemisphereLight args={["#fff1dd", "#ac877f", lightweight ? 1.72 : 1.32]} />
       <directionalLight
         position={[-23, 19, 12]}
         intensity={2.65}
@@ -252,7 +270,7 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
                 ? "#ffe5b9"
                 : "#ffda9d"
         }
-        castShadow={!compact}
+        castShadow={!lightweight}
         shadow-normalBias={0.036}
         shadow-bias={-0.00025}
         shadow-radius={2.5}
@@ -264,7 +282,7 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
         shadow-camera-top={25}
         shadow-camera-bottom={-25}
       />
-      {!compact && (
+      {!lightweight && (
         <Environment resolution={64} frames={1}>
           <Lightformer intensity={1.6} position={[0, 8, 0]} scale={[12, 12, 1]} />
           <Lightformer
@@ -277,14 +295,14 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
         </Environment>
       )}
       {chapter === undefined ? (
-        <Campus compact={compact} still={reducedMotion} />
+        <Campus lightweight={lightweight} compact={compact} still={reducedMotion} />
       ) : (
         <Suspense fallback={null}>
           <RootsWalk still={reducedMotion} />
         </Suspense>
       )}
       <Suspense fallback={null}>
-        <Character playerRef={playerRef} speedRef={speedRef} runningRef={runningRef} />
+        <Character playerRef={playerRef} animateRef={animateRef} />
       </Suspense>
     </>
   );
@@ -292,11 +310,15 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
 
 export function GameScene(props: GameSceneProps) {
   const compact =
-    navigator.hardwareConcurrency <= 4 || window.matchMedia("(max-width: 760px)").matches;
+    props.software ||
+    navigator.hardwareConcurrency <= 4 ||
+    window.matchMedia("(max-width: 760px)").matches;
+  // Keep Canvas configuration in sync across menu and gameplay renders.
+  const [resolution, setResolution] = useState<number>();
   return (
     <Canvas
       shadows={compact ? false : "percentage"}
-      dpr={compact ? 1 : [1, 1.5]}
+      dpr={resolution ?? (compact ? 1 : [1, 1.5])}
       camera={{ fov: 48, near: 0.1, far: 120, position: [12, 12, 20] }}
       gl={{ antialias: !compact, powerPreference: "high-performance" }}
       fallback={
@@ -305,7 +327,7 @@ export function GameScene(props: GameSceneProps) {
         </div>
       }
     >
-      <World {...props} compact={compact} />
+      <World {...props} compact={compact} setResolution={setResolution} />
     </Canvas>
   );
 }
