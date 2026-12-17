@@ -14,3 +14,7 @@ The footballer is a stylized human approximation of Carlos based on his supplied
 ## Villa del Sol
 
 `villa-del-sol.glb` is an original model library made for this portfolio. Its 18 named meshes include six architectural landmarks, pitch equipment, street furniture, a tiered fountain, royal palms, flowering shrubs, turf and hills. It uses vertex colors and EXT_meshopt_compression with the decoder bundled by Drei. The previous Kenney models are retained as source assets.
+
+## My Roots
+
+`my-roots.glb` contains original stylized chapter sets and six keepsakes made for this portfolio, compressed with Meshopt. The streets and campus are artistic interpretations. Palms, trees, shrubs and goals reuse the local Villa del Sol library.

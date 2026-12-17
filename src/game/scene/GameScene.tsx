@@ -13,6 +13,8 @@ import { gameBridge } from "../bridge";
 import type { InputController } from "../input";
 import { createPlayerState, distance2D, stepPlayer } from "../sim/movement";
 import { useCareerStore } from "../store";
+import { centers, memoryX, memoryZ, storyLocation, storySpawn, storyWalls } from "../sim/roots";
+import { RootsWalk } from "./RootsWalk";
 import { Campus } from "./Campus";
 import { Character } from "./Character";
 import { scenePalette } from "./palette";
@@ -41,6 +43,11 @@ declare global {
 }
 
 function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { compact: boolean }) {
+  const chapter = useCareerStore((s) => s.story?.chapter);
+  const closeUp = useRef(false);
+  const lastPage = useRef<number | null>(null);
+  const storyTarget = useRef(new Vector3());
+
   const playerRef = useRef<Group>(null);
   const player = useRef(createPlayerState());
   const speedRef = useRef(0);
@@ -73,7 +80,7 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
             { forward: 1, strafe: 0, running: false },
             cameraRig.current.yaw,
             1 / 60,
-            worldColliders,
+            useCareerStore.getState().story ? storyWalls : worldColliders,
           );
         }
         return { ...player.current.position };
@@ -105,8 +112,17 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
     const rig = cameraRig.current;
 
     if (store.pendingTeleport) {
+      lastPage.current = null;
       const destination = destinationById[store.pendingTeleport];
-      player.current = createPlayerState(destination.spawn);
+      player.current = createPlayerState(
+        store.story ? storySpawn(store.story.chapter) : destination.spawn,
+      );
+      if (store.pendingTeleport === "roots") {
+        rig.yaw = 0;
+        rig.pitch = store.story?.chapter !== undefined ? 0.32 : 0.48;
+        rig.distance = 8.4;
+        input.clear();
+      }
       store.consumeTeleport();
     }
     if (resetSeen.current !== store.resetCounter) {
@@ -122,6 +138,7 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
       cinematicTime.current += reducedMotion ? 0 : dt * 0.09;
     } else {
       const cameraDelta = input.consumeCameraDelta();
+      if (cameraDelta.x || cameraDelta.y) closeUp.current = false;
       rig.yaw -= cameraDelta.x * 0.005;
       rig.pitch = MathUtils.clamp(rig.pitch + cameraDelta.y * 0.003, 0.22, 0.9);
       rig.distance = MathUtils.clamp(rig.distance + input.consumeZoom() * 0.008, 5.5, 12);
@@ -129,7 +146,8 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
 
     const canMove = store.started && !store.menuOpen && !store.selectedDestination;
     const movement = canMove ? input.getMovement() : { forward: 0, strafe: 0, running: false };
-    if (canMove) stepPlayer(player.current, movement, rig.yaw, dt, worldColliders);
+    if (canMove)
+      stepPlayer(player.current, movement, rig.yaw, dt, store.story ? storyWalls : worldColliders);
     const speed = Math.hypot(player.current.velocity.x, player.current.velocity.z);
     speedRef.current = speed;
     runningRef.current = movement.running;
@@ -144,19 +162,56 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
     }
     gameBridge.playerPosition = { ...player.current.position };
 
-    let nearest: DestinationId | null = null;
-    let nearestDistance = Number.POSITIVE_INFINITY;
-    for (const destination of destinations) {
-      const distance = distance2D(player.current.position, destination.position);
-      if (distance < INTERACTION_DISTANCE && distance < nearestDistance) {
-        nearest = destination.id;
-        nearestDistance = distance;
+    if (store.story) {
+      const { chapter: area, nearby } = storyLocation(player.current.position);
+      const changed = area !== store.story.chapter;
+      const interact = input.consumeInteraction() && canMove && nearby !== null;
+      if (changed || nearby !== store.story.nearby || interact) {
+        useCareerStore.setState({
+          story: {
+            chapter: area,
+            nearby,
+            page: interact ? nearby : changed ? "intro" : store.story.page,
+          },
+        });
       }
+    } else {
+      let nearest: DestinationId | null = null;
+      let nearestDistance = Number.POSITIVE_INFINITY;
+      for (const destination of destinations) {
+        const distance = distance2D(player.current.position, destination.position);
+        if (distance < INTERACTION_DISTANCE && distance < nearestDistance) {
+          nearest = destination.id;
+          nearestDistance = distance;
+        }
+      }
+      store.setNearby(nearest);
+      if (input.consumeInteraction() && nearest && canMove) store.selectDestination(nearest);
     }
-    store.setNearby(nearest);
-    if (input.consumeInteraction() && nearest && canMove) store.selectDestination(nearest);
 
-    if (initialCinematic) {
+    if (store.story) {
+      const { page, chapter: area } = store.story;
+      const pos = player.current.position;
+      const portrait = state.size.width / state.size.height < 0.82;
+      const selected = typeof page === "number" ? page : null;
+      if (lastPage.current !== selected) closeUp.current = selected !== null;
+      lastPage.current = selected;
+      if (movement.forward || movement.strafe) closeUp.current = false;
+      const focus = typeof page === "number" && closeUp.current;
+      const x = focus ? centers[area] + memoryX[page] : pos.x;
+      const z = focus ? memoryZ : pos.z;
+      const distance = focus ? (portrait ? 5.8 : 4.4) : portrait ? 11 : rig.distance;
+      const pitch = focus ? 0.22 : rig.pitch;
+      const yaw = focus ? (page === 0 ? 0.23 : -0.23) : rig.yaw;
+      const height = focus ? 1.1 : 0.61;
+      storyTarget.current.set(x, height, z);
+      cameraTarget.current.lerp(storyTarget.current, reducedMotion ? 1 : 1 - Math.exp(-4 * dt));
+      desiredCamera.current.set(
+        x + Math.sin(yaw) * Math.cos(pitch) * distance,
+        height + Math.sin(pitch) * distance,
+        z + Math.cos(yaw) * Math.cos(pitch) * distance,
+      );
+    } else if (initialCinematic) {
       cameraTarget.current.set(0, 1.4, -2);
       const angle = cinematicTime.current + 0.55;
       desiredCamera.current.set(Math.sin(angle) * 25, 14, Math.cos(angle) * 25 - 2);
@@ -179,13 +234,24 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
 
   return (
     <>
-      <color attach="background" args={[scenePalette.sky]} />
+      <color
+        attach="background"
+        args={[chapter === 1 ? "#9edcec" : chapter === 2 ? "#bad7de" : scenePalette.sky]}
+      />
       <fog attach="fog" args={[scenePalette.fog, 24, 76]} />
       <hemisphereLight args={["#fff1dd", "#ac877f", compact ? 1.72 : 1.32]} />
       <directionalLight
         position={[-23, 19, 12]}
         intensity={2.65}
-        color="#ffda9d"
+        color={
+          chapter === 0
+            ? "#ffbf7a"
+            : chapter === 1
+              ? "#fff3df"
+              : chapter === 2
+                ? "#ffe5b9"
+                : "#ffda9d"
+        }
         castShadow={!compact}
         shadow-normalBias={0.036}
         shadow-bias={-0.00025}
@@ -210,7 +276,13 @@ function World({ input, readyRef, reducedMotion, compact }: GameSceneProps & { c
           />
         </Environment>
       )}
-      <Campus compact={compact} still={reducedMotion} />
+      {chapter === undefined ? (
+        <Campus compact={compact} still={reducedMotion} />
+      ) : (
+        <Suspense fallback={null}>
+          <RootsWalk still={reducedMotion} />
+        </Suspense>
+      )}
       <Suspense fallback={null}>
         <Character playerRef={playerRef} speedRef={speedRef} runningRef={runningRef} />
       </Suspense>

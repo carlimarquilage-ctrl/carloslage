@@ -91,10 +91,34 @@ export const achievementGroups = [
   },
 ];
 
-export const rootsChapters = [
-  { number: "01", place: "Cuba", title: "Where it all began", text: "My childhood, Cuban heritage, love for football, and the family values that still ground me." },
-  { number: "02", place: "Miami · August 1, 2019", title: "A new beginning", text: "A new country, a new environment, and new possibilities — from adapting and pursuing my education to completing my Associate of Arts and discovering computer science." },
-  { number: "03", place: "Gainesville", title: "Building my future", text: "As a first-generation university student, I'm studying computer science, exploring AI, conducting research, joining engineering organizations, and growing as a leader." },
-];
+export const rootsTitle = "From finding my community to building one.";
 
-export const rootsMessage = "I didn't always know where life would take me. From growing up in Cuba to building software at the University of Florida, curiosity has been one constant throughout my journey. I'm still exploring, still learning, and still building.";
+export const rootsChapters = [
+  {
+    number: "I", place: "Cuba", title: "Mi Grupito",
+    intro: "When I think of growing up in Cuba, I think of my friends. I called them “mi grupito” — my little group.",
+    memories: [
+      { label: "Soccer ball", title: "Who I played with", text: "I loved playing soccer, snorkeling, playing chess and spending time outside. Those are very different ways to spend a day. What I loved most about all of them was being with my friends." },
+      { label: "Cuban flag", title: "What I took with me", text: "Cuba is where I was born and where my values took shape. Long before I had a word for community, I knew what it felt like to belong to mi grupito. I still look for that feeling, and I want other people to feel it too." },
+    ],
+  },
+  {
+    number: "II", place: "Miami", title: "Starting Over",
+    intro: "On August 1, 2019, I immigrated to the United States. In Miami, my family and I had to learn how to start over.",
+    memories: [
+      { label: "Suitcase", title: "Watching my mother", text: "While I was finding my way in a new country, I watched my mother adjust to working in one. Seeing her keep going taught me something I still practice. When I want an opportunity, I have to take the first step and look for it." },
+      { label: "Graduation cap", title: "Two schools in Miami", text: "I graduated from the School for Advanced Studies and earned my associate degree at Miami Dade College. As I learned to seek out opportunities for myself, I began to notice how differently they’re distributed. Talent is everywhere. Access isn’t." },
+    ],
+  },
+  {
+    number: "III", place: "Gainesville", title: "Creating Opportunities",
+    intro: "In my application to the First Year Leadership Program (FYLP) at the University of Florida, I wrote about the kind of leader I hoped to become. I was accepted. I’m still working on the person I described in that essay.",
+    memories: [
+      { label: "Laptop", title: "Building for people I know", text: "I’m a first-generation computer science student at UF, exploring software engineering and artificial intelligence. In the Society of Hispanic Professional Engineers (SHPE), I found a community again. Now, as Software Developer Director, I get to work on tools for our members." },
+      { label: "Scholarship trophy", title: "Back to the pitch", text: "Soccer used to be a way to spend time with mi grupito. Now it’s also a way I can help other Hispanic engineering students. As Corporate Director for Goals for Tomorrow, I’m working on partnerships for SHPE’s scholarship tournament. I want more students to have the chance to pursue their education." },
+    ],
+  },
+] as const;
+
+export const rootsMessage = "Cuba taught me the importance of community. Moving to the United States taught me the importance of seeking opportunities. Today, I want to create those opportunities for others.";
+export const rootsEnding = "The journey is just beginning.";

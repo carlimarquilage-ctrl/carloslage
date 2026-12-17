@@ -1,3 +1,4 @@
+import { RootsGuide } from "./ui/RootsGuide";
 import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
 import { Link, Navigate } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Gamepad2, Map, Menu, RotateCcw, X } from "lucide-react";
@@ -32,6 +33,7 @@ export function CareerMode() {
   const menuOpen = useCareerStore((state) => state.menuOpen);
   const selectedDestination = useCareerStore((state) => state.selectedDestination);
   const nearbyDestination = useCareerStore((state) => state.nearbyDestination);
+  const inStory = useCareerStore(state=>Boolean(state.story));
   const assetsReady = useCareerStore((state) => state.assetsReady);
   const [supported, setSupported] = useState<boolean | null>(null);
   const [slow, setSlow] = useState(false);
@@ -59,14 +61,19 @@ export function CareerMode() {
     const onKeyDown = (event: KeyboardEvent) => {
       const store = useCareerStore.getState();
       if (event.code === "Escape") {
-        if (store.selectedDestination) store.closeDestination();
+        if (store.story && !store.menuOpen) store.leaveStory();
+        else if (store.selectedDestination) store.closeDestination();
         else if (store.started) store.menuOpen ? store.closeMenu() : store.openMenu();
         return;
       }
       if (!store.started || store.menuOpen || store.selectedDestination) return;
-      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(event.code)) event.preventDefault();
+      if (store.story && event.target instanceof HTMLElement && event.target.closest(".story-copy") && event.code.startsWith("Arrow")) return;
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) event.preventDefault();
       if (event.code === "KeyE" && !event.repeat) input.requestInteraction();
-      if (event.code === "KeyR" && !event.repeat) store.resetPlayer();
+      if (event.code === "KeyR" && !event.repeat) {
+        if (store.story) store.visitChapter(store.story.chapter);
+        else store.resetPlayer();
+      }
       if (event.code === "KeyM" && !event.repeat) store.openMenu();
       input.keys.add(event.code);
     };
@@ -82,7 +89,7 @@ export function CareerMode() {
     };
   }, [input]);
 
-  useEffect(() => { input.clear(); }, [input, menuOpen, selectedDestination]);
+  useEffect(() => { input.clear(); }, [input, menuOpen, selectedDestination, inStory]);
 
   const startCameraDrag = (event: PointerEvent<HTMLDivElement>) => {
     if (!started || menuOpen || selectedDestination || event.button !== 0) return;
@@ -131,7 +138,8 @@ export function CareerMode() {
       </div>}
       {menuOpen && <div id="career-navigation"><MainMenu /></div>}
 
-      {started && !menuOpen && (
+      {inStory && !menuOpen && <RootsGuide input={input} />}
+      {started && !menuOpen && !inStory && (
         <>
           <div className="career-objective"><span>FREE ROAM</span><strong>Explore the football complex</strong><small>Visit a destination marker or open the menu.</small></div>
           <div className="career-controls"><span><kbd>WASD</kbd> MOVE</span><span><kbd>SHIFT</kbd> RUN</span><span><kbd>DRAG</kbd> CAMERA</span><button onClick={resetPlayer}><RotateCcw size={13} /><kbd>R</kbd> RESET</button></div>

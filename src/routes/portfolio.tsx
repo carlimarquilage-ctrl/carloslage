@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowDown, ArrowRight, ArrowUpRight, Github, Linkedin, Menu, X, Leaf, Waves, Footprints, CircleDot, Code2 } from "lucide-react";
-import { experiences, github, linkedin, projects } from "../lib/portfolio";
+import { experiences, github, linkedin, projects, rootsChapters, rootsTitle, rootsMessage, rootsEnding } from "../lib/portfolio";
 import portrait from "../assets/carlos-portrait.jpg?url";
 import snorkeling from "../assets/snorkeling.webp?url";
 import resume from "../assets/carlos-lage-resume.pdf?url";
@@ -83,8 +83,24 @@ function Index() {
         </section>
         <section id="about" className="about-section"><div className="page-width about-grid">
           <div className="about-photo-wrap"><img src={snorkeling} width={887} height={1920} loading="lazy" alt="Snorkelers exploring clear blue ocean water" /><span className="about-photo-caption">A DIFFERENT KIND OF DEEP DIVE.</span></div>
-          <div className="about-copy"><div className="eyebrow section-number">02 / BEYOND THE CODE</div><h2>More than<br /><em>what I build.</em></h2><p>I’m a computer science student at the University of Florida, drawn to the space where software, data, and real-world problems meet.</p><p>But a screen is only part of the story. You’ll also find me snorkeling, on a soccer field, or out for a run — anything that keeps me moving and exploring.</p><p>I love building community and being around people who challenge me to grow. Whether it’s a team project or a new adventure, I’m here for the people as much as the process.</p><div className="interest-tags"><span><Waves size={17} /> Snorkeling</span><span><CircleDot size={17} /> Soccer</span><span><Footprints size={17} /> Running</span></div></div>
+          <div className="about-copy"><div className="eyebrow section-number">02 / BEYOND THE CODE</div><h2>More than<br /><em>what I build.</em></h2><p>I’m a computer science student at the University of Florida, drawn to the space where software, data, and real-world problems meet.</p><p>But a screen is only part of the story. You’ll also find me snorkeling, on a soccer field, or out for a run — anything that keeps me moving and exploring.</p><p>I love building community and being around people who challenge me to grow. Whether it’s a team project or a new adventure, I’m here for the people as much as the process.</p><div className="interest-tags"><span><Waves size={17} /> Snorkeling</span><span><CircleDot size={17} /> Soccer</span><span><Footprints size={17} /> Running</span></div><a className="text-link roots-read" href="#my-roots">Read My Roots <ArrowDown size={16} /></a></div>
         </div></section>
+        <section id="my-roots" className="section page-width roots-reading" aria-labelledby="roots-title">
+          <div className="eyebrow section-number">MY ROOTS</div>
+          <h2 id="roots-title">{rootsTitle}</h2>
+          <div className="roots-columns">
+            {rootsChapters.map(chapter => (
+              <article key={chapter.place}>
+                <span className="eyebrow">Chapter {chapter.number} · {chapter.place}</span>
+                <h3>{chapter.title}</h3>
+                <p>{chapter.intro}</p>
+                {chapter.memories.map(memory => <p key={memory.label}>{memory.text}</p>)}
+              </article>
+            ))}
+          </div>
+          <blockquote>“{rootsMessage}”</blockquote>
+          <p className="roots-ending">{rootsEnding}</p>
+        </section>
         <section id="experience" className="section page-width experience-section"><div className="section-heading"><div><div className="eyebrow section-number">03 / THE JOURNEY SO FAR</div><h2>Learning by <em>doing.</em></h2></div><a className="text-link" href={resume} target="_blank" rel="noreferrer">The full résumé <ArrowUpRight size={17} /></a></div>
           <div className="experience-list">
             {experiences.map(item => <div className="experience-row" key={item.name}><Code2 size={21} strokeWidth={1.4} /><div><h3>{item.name}</h3><span>{item.role}</span></div><p>{item.text}</p><span className="experience-type">{item.type}</span></div>)}
