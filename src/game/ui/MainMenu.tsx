@@ -32,7 +32,7 @@ export function MainMenu() {
             <ArrowUpRight size={18} />
           </button>
         ))}
-        <Link to="/" className="quick-portfolio-menu"><BookOpen size={18} /><span><strong>Quick Portfolio</strong><small>The complete professional version — no gameplay required.</small></span><ArrowRight size={18} /></Link>
+        <Link to="/portfolio" className="quick-portfolio-menu"><BookOpen size={18} /><span><strong>Quick Portfolio</strong><small>The complete professional version — no gameplay required.</small></span><ArrowRight size={18} /></Link>
       </nav>
     </section>
   );

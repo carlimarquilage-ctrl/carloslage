@@ -72,7 +72,7 @@ export function DestinationPanel({ id }: { id: DestinationId | null }) {
             {id === "pitch" && <PitchContent />}
             {id === "contact" && <ContactContent />}
           </div>
-          <div className="destination-panel-footer"><Link to="/"><BookOpen size={16} />Quick Portfolio</Link><Dialog.Close>Back to the world <ArrowRight size={16} /></Dialog.Close></div>
+          <div className="destination-panel-footer"><Link to="/portfolio"><BookOpen size={16} />Quick Portfolio</Link><Dialog.Close>Back to the world <ArrowRight size={16} /></Dialog.Close></div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

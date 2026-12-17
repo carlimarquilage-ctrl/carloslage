@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
-import { Link } from "@tanstack/react-router";
+import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
+import { Link, Navigate } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Gamepad2, Map, Menu, RotateCcw, X } from "lucide-react";
 import { createInputController } from "./input";
-import { GameScene } from "./scene/GameScene";
 import { useCareerStore } from "./store";
 import { DestinationPanel } from "./ui/DestinationPanel";
 import { Joystick } from "./ui/Joystick";
 import { MainMenu } from "./ui/MainMenu";
 import { Minimap } from "./ui/Minimap";
 import { destinationById } from "./data/destinations";
+
+const GameScene = lazy(() => import("./scene/GameScene").then(({ GameScene }) => ({ default: GameScene })));
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -32,6 +33,22 @@ export function CareerMode() {
   const selectedDestination = useCareerStore((state) => state.selectedDestination);
   const nearbyDestination = useCareerStore((state) => state.nearbyDestination);
   const assetsReady = useCareerStore((state) => state.assetsReady);
+  const [supported, setSupported] = useState<boolean | null>(null);
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    setSupported(Boolean(gl));
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return () => useCareerStore.setState(useCareerStore.getInitialState());
+  }, []);
+
+  useEffect(() => {
+    if (assetsReady) return;
+    const timer = window.setTimeout(() => setSlow(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [assetsReady]);
+
   const openMenu = useCareerStore((state) => state.openMenu);
   const closeMenu = useCareerStore((state) => state.closeMenu);
   const closeDestination = useCareerStore((state) => state.closeDestination);
@@ -82,6 +99,8 @@ export function CareerMode() {
     if (started && !menuOpen && !selectedDestination) input.addZoom(event.deltaY);
   };
 
+  if (supported === false) return <Navigate to="/portfolio" replace />;
+
   return (
     <div className="career-shell" ref={shellRef}>
       <a className="skip-link" href="#career-navigation">Skip to destination navigation</a>
@@ -93,16 +112,23 @@ export function CareerMode() {
         onPointerCancel={() => { drag.current = null; }}
         onWheel={zoomCamera}
       >
-        <GameScene input={input} readyRef={shellRef} reducedMotion={reducedMotion} />
+        {supported && (
+          <Suspense fallback={null}>
+            <GameScene input={input} readyRef={shellRef} reducedMotion={reducedMotion} />
+          </Suspense>
+        )}
       </div>
 
       <header className="career-header">
-        <Link to="/career-mode" className="career-brand" aria-label="Carlos Lage Career Mode home"><span className="career-brand-number">17</span><span><strong>CARLOS LAGE</strong><small>CAREER MODE</small></span></Link>
+        <Link to="/" className="career-brand" aria-label="Carlos Lage Career Mode home"><span className="career-brand-number">17</span><span><strong>CARLOS LAGE</strong><small>CAREER MODE</small></span></Link>
         <div className="career-season"><span /> THE JOURNEY IS JUST BEGINNING</div>
-        <div className="career-header-actions"><Link to="/" className="career-quick-link" aria-label="Open Quick Portfolio"><BookOpen size={16} /><span>Quick Portfolio</span></Link><button className="career-menu-toggle" onClick={menuOpen ? closeMenu : openMenu} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="career-navigation">{menuOpen ? <X size={18} /> : <Menu size={18} />}<span>{menuOpen ? "Close" : "Menu"}</span></button></div>
+        <div className="career-header-actions"><Link to="/portfolio" className="career-quick-link" aria-label="Open Quick Portfolio"><BookOpen size={16} /><span>Quick Portfolio</span></Link><button className="career-menu-toggle" onClick={menuOpen ? closeMenu : openMenu} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="career-navigation">{menuOpen ? <X size={18} /> : <Menu size={18} />}<span>{menuOpen ? "Close" : "Menu"}</span></button></div>
       </header>
 
-      {!assetsReady && <div className="career-loading"><span /> PREPARING YOUR WORLD</div>}
+      {!assetsReady && <div className="career-loading" role="status">
+        <span />
+        {slow ? <Link to="/portfolio" replace>Skip to portfolio</Link> : "PREPARING YOUR WORLD"}
+      </div>}
       {menuOpen && <div id="career-navigation"><MainMenu /></div>}
 
       {started && !menuOpen && (
