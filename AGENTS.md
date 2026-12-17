@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Portfolio architecture
+- Keep static portfolio project content in `src/lib/portfolio.ts` and use existing TanStack routes; no database is needed for this read-only portfolio.
+- Reference personal media through asset pointer imports to keep binary uploads out of source control.
