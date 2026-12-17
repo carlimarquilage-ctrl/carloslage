@@ -10,3 +10,7 @@ All models below are CC0 / public domain. They were downloaded from the named Ke
 - `campus-trees.glb`: “grass-trees” from the same City Builder kit, CC0.
 
 The footballer is a stylized human approximation of Carlos based on his supplied portrait, not a photoreal likeness. All campus layout, gameplay, interface, and destination storytelling are original to this project.
+
+## Villa del Sol
+
+`villa-del-sol.glb` is an original model library made for this portfolio. Its 18 named meshes include six architectural landmarks, pitch equipment, street furniture, a tiered fountain, royal palms, flowering shrubs, turf and hills. It uses vertex colors and EXT_meshopt_compression with the decoder bundled by Drei. The previous Kenney models are retained as source assets.
