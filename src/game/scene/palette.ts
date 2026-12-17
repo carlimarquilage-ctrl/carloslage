@@ -13,6 +13,15 @@ export const scenePalette = {
   trunk: "#735a45",
 } as const;
 
+export const playerPalette = {
+  skin: "#c58e6b",
+  coral: scenePalette.coral,
+  ivory: scenePalette.line,
+  navy: "#253b47",
+  hair: "#17191a",
+  eyes: "#352219",
+} as const;
+
 export const destinationColors = {
   coral: scenePalette.coral,
   blue: scenePalette.blue,

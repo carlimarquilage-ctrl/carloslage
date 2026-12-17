@@ -11,7 +11,7 @@ function ProfileContent() {
   return (
     <>
       <div className="profile-card">
-        <div className="profile-shirt">10</div>
+        <div className="profile-shirt">17</div>
         <div><span>PLAYER PROFILE</span><h3>Carlos Lage</h3><p>Software engineer in the making. Curious by nature, a builder at heart.</p></div>
       </div>
       <div className="profile-stats"><div><strong>4.00</strong><span>UF GPA</span></div><div><strong>2029</strong><span>EXPECTED GRADUATION</span></div><div><strong>AI + SWE</strong><span>FOCUS</span></div></div>

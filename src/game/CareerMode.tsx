@@ -97,7 +97,7 @@ export function CareerMode() {
       </div>
 
       <header className="career-header">
-        <Link to="/career-mode" className="career-brand" aria-label="Carlos Lage Career Mode home"><span className="career-brand-number">10</span><span><strong>CARLOS LAGE</strong><small>CAREER MODE</small></span></Link>
+        <Link to="/career-mode" className="career-brand" aria-label="Carlos Lage Career Mode home"><span className="career-brand-number">17</span><span><strong>CARLOS LAGE</strong><small>CAREER MODE</small></span></Link>
         <div className="career-season"><span /> THE JOURNEY IS JUST BEGINNING</div>
         <div className="career-header-actions"><Link to="/" className="career-quick-link" aria-label="Open Quick Portfolio"><BookOpen size={16} /><span>Quick Portfolio</span></Link><button className="career-menu-toggle" onClick={menuOpen ? closeMenu : openMenu} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="career-navigation">{menuOpen ? <X size={18} /> : <Menu size={18} />}<span>{menuOpen ? "Close" : "Menu"}</span></button></div>
       </header>

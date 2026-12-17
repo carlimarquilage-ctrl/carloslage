@@ -14,6 +14,7 @@
 - [x] Add persistent navigation, a minimap, destination panels, touch controls, and reduced-motion support.
 - [x] Add verified achievement content and locked future trophies without inventing accomplishments.
 - [x] Test simulation rules, routing, desktop rendering, and mobile controls.
+- [x] Replace the robot with an animated soccer player personalized to Carlos, wearing number 17.
 
 ## Planned phases
 - Phase 2: detailed football complex and interactive project/career destinations.
